@@ -6,3 +6,5 @@
 - Learn GitHub Actions.
 - Integrate Playwright API Testing.
 - Integrate Playwright Web Testing.
+
+Adding a new line
