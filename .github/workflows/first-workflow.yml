@@ -21,4 +21,4 @@ jobs:
         run: echo "Hello! My first GitHub Actions workflow is running."
 
       - name: Display current branch
-        run: echo "Current branch: $GITHUB_REF_NAME"
+        run: 'echo "Current branch: $GITHUB_REF_NAME"'
