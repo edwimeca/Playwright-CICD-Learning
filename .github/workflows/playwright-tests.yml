@@ -37,6 +37,10 @@ jobs:
 
       - name: Execute Playwright tests
         run: npx playwright test
+        env:
+          API_URL: ${{ vars.API_URL }}
+          API_USERNAME: ${{ secrets.API_USERNAME }}
+          API_PASSWORD: ${{ secrets.API_PASSWORD }}
 
       - name: Upload Playwright report
         if: always()

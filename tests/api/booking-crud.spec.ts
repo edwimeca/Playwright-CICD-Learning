@@ -1,7 +1,10 @@
 
 import { test, expect, APIRequestContext } from '@playwright/test';
 
-const API_URL = 'https://restful-booker.herokuapp.com';
+
+const API_URL = process.env.API_URL;
+const API_USERNAME = process.env.API_USERNAME;
+const API_PASSWORD = process.env.API_PASSWORD;
 
 // Test data
 const bookingData = {
@@ -15,6 +18,7 @@ const bookingData = {
   },
   additionalneeds: 'Breakfast',
 };
+
 
 // Helper: create a booking
 async function createBooking(request: APIRequestContext) {
@@ -34,8 +38,8 @@ async function createBooking(request: APIRequestContext) {
 async function getToken(request: APIRequestContext) {
   const response = await request.post(`${API_URL}/auth`, {
     data: {
-      username: 'admin',
-      password: 'password123',
+      username: API_USERNAME,
+      password: API_PASSWORD,
     },
   });
 
@@ -43,7 +47,6 @@ async function getToken(request: APIRequestContext) {
 
   const body = await response.json();
 
-  // Validate that the token was actually generated
   expect(body).toHaveProperty('token');
   expect(body.token).toBeTruthy();
 
