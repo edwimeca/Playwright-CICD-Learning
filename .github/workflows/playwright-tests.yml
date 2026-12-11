@@ -19,6 +19,7 @@ jobs:
   playwright-tests:
     name: Execute Playwright Tests
     runs-on: ubuntu-latest
+    environment: QA
 
     steps:
       - name: Checkout repository
