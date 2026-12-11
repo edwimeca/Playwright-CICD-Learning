@@ -52,3 +52,10 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+      - name: Verify QA Environment
+        run: |
+          echo "Environment: QA"
+          echo "API_URL: $API_URL"
+        env:
+          API_URL: ${{ vars.API_URL }}
