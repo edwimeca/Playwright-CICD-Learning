@@ -11,6 +11,15 @@ on:
       - main
 
   workflow_dispatch:
+    inputs:
+      target_environment:
+        description: Environment where Playwright tests will run
+        required: true
+        type: choice
+        options:
+          - QA
+          - Staging
+        default: QA
 
 permissions:
   contents: read
@@ -19,7 +28,7 @@ jobs:
   playwright-tests:
     name: Execute Playwright Tests
     runs-on: ubuntu-latest
-    environment: QA
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'QA' }}
 
     steps:
       - name: Checkout repository
@@ -55,7 +64,7 @@ jobs:
 
       - name: Verify QA Environment
         run: |
-          echo "Environment: QA"
+          echo "Environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'QA' }}"
           echo "API_URL: $API_URL"
         env:
           API_URL: ${{ vars.API_URL }}
