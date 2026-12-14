@@ -20,6 +20,11 @@ on:
           - QA
           - Staging
         default: QA
+      test_path:
+        description: Test file or folder to execute (leave empty for all tests)
+        required: false
+        type: string
+        default: ''    
 
 permissions:
   contents: read
@@ -46,7 +51,14 @@ jobs:
         run: npx playwright install --with-deps
 
       - name: Execute Playwright tests
-        run: npx playwright test
+        run: |
+          if [ -n "${{ inputs.test_path }}" ]; then
+            echo "Executing selected tests: ${{ inputs.test_path }}"
+            npx playwright test "${{ inputs.test_path }}"
+          else
+            echo "Executing all Playwright tests"
+            npx playwright test
+            fi
         env:
           API_URL: ${{ vars.API_URL }}
           API_USERNAME: ${{ secrets.API_USERNAME }}
