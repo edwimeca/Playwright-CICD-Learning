@@ -55,7 +55,7 @@ async function getToken(request: APIRequestContext) {
 
 
 // POST: Create a new booking
-test('POST - Create a booking', async ({ request }) => {
+test('POST - Create a booking',{tag: ['@api', '@smoke'],}, async ({ request }) => {
   const response = await request.post(`${API_URL}/booking`, {
     data: bookingData,
   });
@@ -72,7 +72,7 @@ test('POST - Create a booking', async ({ request }) => {
 });
 
 // PUT: Update an existing booking
-test('PUT - Update a booking', async ({ request }) => {
+test('PUT - Update a booking',{tag: ['@api', '@smoke'],}, async ({ request }) => {
   // Create a booking to update
   const bookingId = await createBooking(request);
 
@@ -102,7 +102,7 @@ test('PUT - Update a booking', async ({ request }) => {
 });
 
 // DELETE: Delete an existing booking
-test('DELETE - Delete a booking', async ({ request }) => {
+test('DELETE - Delete a booking',{tag: ['@api', '@smoke'],}, async ({ request }) => {
   // Create a booking to delete
   const bookingId = await createBooking(request);
 
