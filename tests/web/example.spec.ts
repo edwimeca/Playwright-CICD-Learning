@@ -4,7 +4,7 @@ test('has title',{tag:'@smoke'}, async ({ page }) => {
   await page.goto('https://playwright.dev/');
 
   // Expect a title "to contain" a substring.
-  await expect(page).toHaveTitle(/Error/);
+  await expect(page).toHaveTitle(/Playwright/);
 });
 
 test('get started link',{tag:'@regression'}, async ({ page }) => {
