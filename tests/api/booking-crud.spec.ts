@@ -72,7 +72,7 @@ test('POST - Create a booking',{tag: ['@api', '@smoke'],}, async ({ request }) =
 });
 
 // PUT: Update an existing booking
-test('PUT - Update a booking',{tag: ['@api', '@smoke'],}, async ({ request }) => {
+test('PUT - Update a booking',{tag: ['@api', '@regression'],}, async ({ request }) => {
   // Create a booking to update
   const bookingId = await createBooking(request);
 
@@ -102,7 +102,7 @@ test('PUT - Update a booking',{tag: ['@api', '@smoke'],}, async ({ request }) =>
 });
 
 // DELETE: Delete an existing booking
-test('DELETE - Delete a booking',{tag: ['@api', '@smoke'],}, async ({ request }) => {
+test('DELETE - Delete a booking',{tag: ['@api', '@regression'],}, async ({ request }) => {
   // Create a booking to delete
   const bookingId = await createBooking(request);
 

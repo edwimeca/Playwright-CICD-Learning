@@ -58,7 +58,7 @@ jobs:
     name: Execute Playwright Tests
     
     # Use a GitHub-hosted Ubuntu runner
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     # Select the GitHub Environment according to the manual input.
     # For automatic executions (push and pull_request), QA is used.
