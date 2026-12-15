@@ -1,0 +1,153 @@
+
+# Name displayed in the GitHub Actions workflow list.
+name: Playwright CI Pipeline
+
+# Define the events that trigger this workflow.
+on:
+  
+  # Automatically execute the Smoke test suite when changes
+  # are pushed to any feature branch.
+  push:
+    branches:
+      - "feature/**"
+  
+  # Execute Smoke and Regression tests when a Pull Request
+  # targets the main branch.
+  pull_request:
+    branches:
+      - main
+
+  # Allow users to manually trigger the workflow and select
+  # the target environment and test suite.    
+  workflow_dispatch:    
+    inputs:
+    
+      # Select the environment where the tests will run.
+    # The corresponding GitHub Environment provides its
+    # own variables and secrets.
+      target_environment:
+        description: Environment where Playwright tests will run
+        required: true
+        type: choice
+        options:
+          - QA
+          - Staging
+        default: QA
+
+      # Select which group of tests should be executed.
+      # Available options are based on Playwright test tags.
+      test_suite:
+        description: Select the test suite to execute
+        required: true
+        type: choice
+        options:
+          - Smoke
+          - Regression
+          - API
+          - All
+        default: Smoke
+
+# Grant the minimum repository permissions required by this workflow.        
+permissions:
+  contents: read
+
+jobs:
+  
+  # Display name for the job in the GitHub Actions interface.
+  playwright-tests:
+    name: Execute Playwright Tests
+    
+    # Use a GitHub-hosted Ubuntu runner
+    runs-on: ubuntu-latest
+
+    # Select the GitHub Environment according to the manual input.
+    # For automatic executions (push and pull_request), QA is used.
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'QA' }}
+
+    steps:
+
+      # Download the repository source code into the runner.
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # Configure the Node.js version required by the project.
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      # Install project dependencies using the lockfile.
+      # npm ci ensures a clean and reproducible installation.    
+      - name: Install dependencies
+        run: npm ci
+
+      # Install Playwright browsers and their required system dependencies.
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      # Determine which test suite should run based on the triggering event.
+      - name: Execute Playwright tests
+        env:
+
+          # API configuration retrieved from the selected GitHub Environment.
+          API_URL: ${{ vars.API_URL }}
+          API_USERNAME: ${{ secrets.API_USERNAME }}
+          API_PASSWORD: ${{ secrets.API_PASSWORD }}
+
+          # Manually selected test suite.
+          TEST_SUITE: ${{ inputs.test_suite }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            echo "Executing Smoke tests"
+            GREP="@smoke"
+
+          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            echo "Executing Smoke and Regression tests"
+            GREP="@smoke|@regression"
+
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+
+            case "$TEST_SUITE" in
+              Smoke)
+                GREP="@smoke"
+                ;;
+              Regression)
+                GREP="@regression"
+                ;;
+              API)
+                GREP="@api"
+                ;;
+              All)
+                echo "Executing all Playwright tests"
+                npx playwright test
+                exit 0
+                ;;
+              *)
+                echo "Invalid test suite: $TEST_SUITE"
+                exit 1
+                ;;
+            esac
+          fi
+
+          npx playwright test --grep "$GREP"
+
+      # Upload reports and test results even if the test execution fails.
+      # This allows failed executions to be investigated.
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+      # Display the environment used by the current execution.
+      # This step also runs when previous steps fail.
+      - name: Verify Selected Environment
+        run: |
+          echo "Environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'QA' }}"
+          echo "API_URL: $API_URL"
+        env:
+          API_URL: ${{ vars.API_URL }}
