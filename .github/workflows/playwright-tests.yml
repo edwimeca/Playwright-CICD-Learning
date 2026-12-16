@@ -2,29 +2,27 @@
 # Name displayed in the GitHub Actions workflow list.
 name: Playwright CI Pipeline
 
-# Define the events that trigger this workflow.
+# Define the events that trigger this GitHub Actions workflow.
 on:
-  
-  # Automatically execute the Smoke test suite when changes
-  # are pushed to any feature branch.
+
+  # Execute the workflow when changes are pushed directly to the main branch.
+  # This validates the integration after changes have been merged.
   push:
     branches:
-      - "feature/**"
-  
-  # Execute Smoke and Regression tests when a Pull Request
-  # targets the main branch.
+      - main
+
+  # Execute the workflow when a Pull Request targets the main branch.
+  # This validates changes before they are merged.
   pull_request:
     branches:
       - main
 
-  # Allow users to manually trigger the workflow and select
-  # the target environment and test suite.    
-  workflow_dispatch:    
+  # Allow users to trigger the workflow manually from the GitHub Actions interface.
+  # Users can select the target environment and the test suite to execute.
+  workflow_dispatch:
     inputs:
-    
-      # Select the environment where the tests will run.
-    # The corresponding GitHub Environment provides its
-    # own variables and secrets.
+
+      # Select the environment where the tests will be executed.
       target_environment:
         description: Environment where Playwright tests will run
         required: true
@@ -34,8 +32,7 @@ on:
           - Staging
         default: QA
 
-      # Select which group of tests should be executed.
-      # Available options are based on Playwright test tags.
+      # Select which group of Playwright tests should be executed.
       test_suite:
         description: Select the test suite to execute
         required: true
